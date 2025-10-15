@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Navegador Privado EscapaDelProfe</title>
+<style>
+  :root { --bg:#0b0b0b; --fg:#f5f5f5; --accent:#00bcd4; }
+  body {
+    background:var(--bg); color:var(--fg);
+    font-family:Segoe UI,Arial,sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    height:100vh; text-align:center; margin:0;
+  }
+  h1 { color:var(--accent); margin-bottom:10px; }
+  input {
+    width:70%; max-width:500px; padding:10px;
+    border-radius:8px; border:0; font-size:16px;
+  }
+  button {
+    margin-top:10px; padding:10px 20px;
+    border-radius:8px; border:0;
+    background:var(--accent); color:#fff; font-weight:600; cursor:pointer;
+  }
+  p { max-width:600px; margin-top:15px; color:#ccc; }
+</style>
+</head>
+<body>
+  <h1>Navegador Privado — Escapa del Profe 🕶️</h1>
+  <input id="urlInput" placeholder="Introduce una URL o deja vacío para buscar">
+  <button id="openBtn">Abrir en pestaña privada</button>
+  <p>Intentará abrir la web en una pestaña <code>about:blank</code>.  
+  Si la web no permite iframe, verás un aviso y podrás volver.</p>
+
+<script>
+document.getElementById('openBtn').onclick = function(){
+  const raw = document.getElementById('urlInput').value.trim();
+  const base = "https://vichacs.github.io/escapaWeb.github.io/";
+  const url = raw ? (/^https?:\/\//i.test(raw) ? raw : "https://" + raw) : base;
+
+  const newWin = window.open('about:blank', '_blank');
+  if(!newWin) {
+    alert("El navegador bloqueó la apertura de pestañas. Permite ventanas emergentes.");
+    return;
+  }
+
+  const inner = `
+  <html><head><meta charset='utf-8'><title>Modo Privado</title>
+  <style>
+    body{background:#0b0b0b;color:white;font-family:Arial;margin:0;display:flex;flex-direction:column;height:100vh;}
+    header{padding:10px;display:flex;gap:8px;align-items:center;justify-content:center;background:#111;}
+    input{flex:1;padding:8px;border-radius:6px;border:0;}
+    button{padding:8px 14px;border-radius:6px;border:0;background:#00bcd4;color:white;cursor:pointer;font-weight:bold;}
+    iframe{flex:1;border:0;width:100%;background:white;}
+    #error{display:none;text-align:center;padding:20px;color:#f77;}
+  </style></head>
+  <body>
+    <header>
+      <input id="navInput" placeholder="Introduce URL o deja vacío para buscar">
+      <button id="goBtn">Ir</button>
+      <button id="backBtn">Volver</button>
+    </header>
+    <iframe id="frame"></iframe>
+    <div id="error">⚠️ La web no permite mostrarse en un iframe.<br><button onclick="window.close()">Volver</button></div>
+    <script>
+      const f=document.getElementById('frame'), e=document.getElementById('error');
+      const i=document.getElementById('navInput'), g=document.getElementById('goBtn');
+      const b=document.getElementById('backBtn');
+      const base='${base}';
+      function load(u){
+        e.style.display='none';
+        f.src = u ? (/^https?:\\/\\//i.test(u)?u:'https://'+u) : base;
+      }
+      g.onclick=()=>load(i.value.trim());
+      b.onclick=()=>{try{window.close()}catch(err){alert('Cierra la pestaña manualmente')}}; 
+      f.onerror=()=>{e.style.display='block';};
+      load('${url}');
+    <\/script>
+  </body></html>`;
+  
+  newWin.document.write(inner);
+  newWin.document.close();
+};
+</script>
+</body>
+</html>
